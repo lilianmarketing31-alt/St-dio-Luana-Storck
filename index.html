@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Studio Luana Storck | Gestão Profissional</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.25/jspdf.plugin.autotable.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --rosa-botao: #D98FA3;       
+            --rosa-menu: #FDF2F5;        
+            --rosa-suave: #FCE4EC;       
+            --fundo-geral: #FFFFFF;      
+            --texto-escuro: #2B2B2B;
+            --texto-cinza: #6B7280;
+            --cor-whatsapp: #25D366;
+        }
+
+        body, button, input, select, textarea, span, p, h1, h2, h3, h4, h5, h6 {
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .logo-font {
+            font-family: 'Montserrat', sans-serif !important;
+            letter-spacing: 0.25em;
+            font-weight: 700;
+        }
+
+        .delicate-currency {
+            font-family: 'Montserrat', sans-serif !important;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            font-style: normal;
+        }
+
+        .fas, .fab, .fa-solid, .fa-brands, .fa {
+            font-family: "Font Awesome 6 Free" !important;
+            font-weight: 900 !important;
+            display: inline-block;
+            font-style: normal;
+            font-variant: normal;
+            text-rendering: auto;
+            -webkit-font-smoothing: antialiased;
+        }
+        .fab { font-family: "Font Awesome 6 Brands" !important; }
+
+        body {
+            background-color: var(--fundo-geral);
+            color: var(--texto-escuro);
+            overflow-x: hidden;
+        }
+
+        .bg-menu { background-color: var(--rosa-menu); }
+        .bg-button { background-color: var(--rosa-botao); }
+        .bg-hover-pink:hover { background-color: var(--rosa-suave); }
+        .bg-active-pink { background-color: var(--rosa-suave); }
+        .text-button { color: var(--rosa-botao); }
+        .text-whatsapp { color: var(--cor-whatsapp); }
+        .bg-whatsapp { background-color: var(--cor-whatsapp); }
+        .text-cor-whatsapp { color: var(--cor-whatsapp); }
+
+        .card {
+            background: #FFFFFF;
+            border-radius: 1.25rem;
+            box-shadow: 0 4px 15px rgba(217, 143, 163, 0.08);
+            border: 1px solid #F3F4F6;
+        }
+
+        .nav-btn.active {
+            background-color: var(--rosa-suave);
+            color: var(--texto-escuro);
+            font-weight: 700;
+        }
+
+        .nav-btn i { transition: transform 0.2s; }
+        .nav-btn:hover i { transform: scale(1.1); }
+
+        .calendar-grid div {
+            aspect-ratio: 1 / 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            border-radius: 50%;
+            transition: 0.2s;
+            font-weight: 500;
+        }
+        .calendar-grid div:hover { background-color: var(--rosa-suave); }
+        .calendar-grid .active { background-color: var(--rosa-botao); color: white; font-weight: 700; }
+
+        .time-slot { transition: all 0.2s ease; }
+        .status-concluido { opacity: 0.6; filter: grayscale(0.5); }
+        .status-bloqueado { background-color: #f3f4f6; border-left: 4px solid #9ca3af !important; }
+
+        .whatsapp-btn { background-color: var(--cor-whatsapp); color: white; transition: all 0.3s; }
+        .whatsapp-btn:hover { opacity: 0.9; transform: scale(1.02); }
+
+        .status-pago { background: #DCFCE7; color: #166534; padding: 2px 8px; border-radius: 99px; }
+        .status-pendente { background: #FEF3C7; color: #92400E; padding: 2px 8px; border-radius: 99px; }
+
+        .phrase-container {
+            border-left: 4px solid var(--rosa-botao);
+            background-color: var(--rosa-menu);
+            border-radius: 0 1rem 1rem 0;
+        }
+
+        #notification-box {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 100;
+            display: none;
+            animation: slideUp 0.3s ease-out;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(100%); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #E5E7EB; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--rosa-botao); }
+
+        @media (max-width: 768px) {
+            #app-sidebar {
+                position: fixed;
+                top: 0;
+                left: 0;
+                bottom: 0;
+                width: 280px;
+                transform: translateX(-100%);
+                transition: transform 0.3s ease-in-out;
+                z-index: 50;
+                background-color: var(--rosa-menu);
+            }
+            #app-sidebar.open {
+                transform: translateX(0);
+            }
+            #sidebar-overlay {
+                display: none;
+                position: fixed;
+                inset: 0;
+                background-color: rgba(0, 0, 0, 0.4);
+                backdrop-filter: blur(2px);
+                z-index: 40;
+            }
+            #sidebar-overlay.open {
+                display: block;
+            }
+        }
+    </style>
+</head>
+<body class="bg-white">
+
+    <div id="notification-box" class="card px-6 py-4 border-l-4 border-button bg-white shadow-2xl flex items-center gap-4">
+        <span id="notification-icon" class="text-button text-xl">✨</span>
+        <p id="notification-message" class="text-sm font-bold text-gray-700"></p>
+    </div>
+
+    <!-- Tela de Login -->
+    <div id="login-screen" class="fixed inset-0 z-50 flex items-center justify-center bg-menu p-4">
+        <div class="bg-white p-10 rounded-3xl shadow-xl w-full max-w-md text-center border border-menu">
+            <div class="mb-8">
+                <span class="text-6xl">🌸</span>
+                <h1 class="logo-font text-xl mt-6 uppercase text-gray-800">Studio Luana Storck</h1>
+                <p class="text-gray-400 font-medium text-[10px] mt-2 uppercase tracking-widest">Painel de Gestão Profissional</p>
+            </div>
+            <div class="space-y-5">
+                <div class="text-left">
+                    <label class="text-[10px] font-bold text-gray-400 uppercase ml-2 mb-1 block tracking-widest">Usuário</label>
+                    <input type="text" id="login-user" placeholder="luana" class="w-full px-5 py-4 border border-gray-100 rounded-2xl outline-none focus:border-button transition bg-gray-50 font-medium text-sm">
+                </div>
+                <div class="text-left">
+                    <label class="text-[10px] font-bold text-gray-400 uppercase ml-2 mb-1 block tracking-widest">Senha</label>
+                    <input type="password" id="login-pass" placeholder="••••" class="w-full px-5 py-4 border border-gray-100 rounded-2xl outline-none focus:border-button transition bg-gray-50 font-medium text-sm">
+                </div>
+                <button onclick="handleLogin()" class="w-full py-4 bg-button text-white font-bold rounded-2xl shadow-lg hover:opacity-90 transition-all uppercase tracking-widest text-xs mt-2">Entrar agora</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="sidebar-overlay" onclick="toggleMobileMenu()"></div>
+
+    <!-- App Shell -->
+    <div id="app-shell" class="hidden min-h-screen flex flex-col md:flex-row">
+        
+        <!-- Navbar Mobile -->
+        <header class="md:hidden flex items-center justify-between p-4 bg-menu border-b border-menu sticky top-0 z-30">
+            <button onclick="toggleMobileMenu()" class="text-button text-2xl p-2">
+                <i class="fas fa-bars"></i>
+            </button>
+            <h1 class="logo-font text-[10px] uppercase text-gray-800">Studio Luana Storck</h1>
+            <div class="w-10"></div>
+        </header>
+
+        <!-- Sidebar Lateral -->
+        <aside id="app-sidebar" class="bg-menu border-r border-menu flex-shrink-0 flex flex-col h-full overflow-y-auto">
+            <div class="p-10 text-center border-b border-menu hidden md:block">
+                <span class="text-4xl block">🌸</span>
+                <h2 class="logo-font text-[11px] mt-4 uppercase text-gray-800 leading-relaxed">Studio<br>Luana Storck</h2>
+            </div>
+            
+            <div class="md:hidden p-6 text-center border-b border-menu">
+                 <span class="text-3xl block">🌸</span>
+                 <h2 class="logo-font text-[10px] mt-2 uppercase text-gray-800">Luana Storck</h2>
+            </div>
+
+            <nav class="p-4 space-y-2 flex flex-col font-bold flex-1">
+                <button onclick="navigate('dashboard')" class="nav-btn flex items-center p-4 w-full rounded-2xl hover:bg-active-pink transition group" data-page="dashboard">
+                    <i class="fas fa-chart-line mr-3 text-lg w-6 text-button"></i> <span>Dashboard</span>
+                </button>
+                <button onclick="navigate('agenda')" class="nav-btn flex items-center p-4 w-full rounded-2xl hover:bg-active-pink transition group" data-page="agenda">
+                    <i class="fas fa-calendar-alt mr-3 text-lg w-6 text-button"></i> <span>Agenda</span>
+                </button>
+                <button onclick="navigate('clientes')" class="nav-btn flex items-center p-4 w-full rounded-2xl hover:bg-active-pink transition group" data-page="clientes">
+                    <i class="fas fa-users-viewfinder mr-3 text-lg w-6 text-button"></i> <span>Clientes</span>
+                </button>
+                <button onclick="navigate('cobrancas')" class="nav-btn flex items-center p-4 w-full rounded-2xl hover:bg-active-pink transition group" data-page="cobrancas">
+                    <i class="fas fa-file-invoice-dollar mr-3 text-lg w-6 text-button"></i> <span>Cobranças</span>
+                </button>
+                <button onclick="navigate('financeiro')" class="nav-btn flex items-center p-4 w-full rounded-2xl hover:bg-active-pink transition group" data-page="financeiro">
+                    <i class="fas fa-hand-holding-dollar mr-3 text-lg w-6 text-button"></i> <span>Financeiro</span>
+                </button>
+                <button onclick="navigate('servicos')" class="nav-btn flex items-center p-4 w-full rounded-2xl hover:bg-active-pink transition group" data-page="servicos">
+                    <i class="fas fa-scissors mr-3 text-lg w-6 text-button"></i> <span>Serviços</span>
+                </button>
+                <button onclick="navigate('mensagens')" class="nav-btn flex items-center p-4 w-full rounded-2xl hover:bg-active-pink transition group" data-page="mensagens">
+                    <i class="fab fa-whatsapp mr-3 text-lg w-6 text-button"></i> <span>Mensagens</span>
+                </button>
+                <div class="mt-auto pt-4">
+                    <button onclick="logout()" class="flex items-center p-4 w-full text-red-500 hover:bg-red-50 rounded-2xl transition font-bold">
+                        <i class="fas fa-right-from-bracket mr-3 text-lg w-6"></i> <span>Sair</span>
+                    </button>
+                </div>
+            </nav>
+        </aside>
+
+        <!-- Conteúdo Principal -->
+        <main class="flex-1 p-4 md:p-10 overflow-y-auto">
+            <header class="mb-6 md:mb-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+                <div class="flex-1 max-w-2xl">
+                    <h1 id="page-title" class="text-2xl md:text-3xl font-extrabold tracking-tight text-gray-800 uppercase text-xs tracking-[0.3em] text-gray-400 mb-2">Painel de Gestão</h1>
+                    <div class="phrase-container mt-1 px-5 py-3 shadow-sm border border-white">
+                         <p id="motivational-phrase" class="text-gray-700 text-[13px] md:text-sm font-semibold leading-relaxed"></p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-3 md:gap-4 overflow-x-auto md:overflow-visible pb-2 md:pb-0">
+                    <button onclick="generatePDFReport()" class="whitespace-nowrap px-5 py-3 bg-white border border-gray-200 text-gray-700 font-bold rounded-2xl hover:border-button hover:text-button transition flex items-center gap-2 shadow-sm text-sm">
+                        <i class="fas fa-file-pdf"></i> PDF
+                    </button>
+                    <button onclick="openModal('add-appointment')" class="whitespace-nowrap px-8 py-3 bg-button text-white font-bold rounded-2xl shadow-xl hover:opacity-90 transition active:scale-95 text-sm">
+                        <i class="fas fa-plus mr-2"></i> Agendar
+                    </button>
+                </div>
+            </header>
+
+            <!-- Dashboard -->
+            <section id="page-dashboard" class="page-content space-y-6 md:space-y-8">
+                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 md:gap-8">
+                    <div class="card p-6 md:p-8 border-t-4 border-green-300">
+                        <p class="text-[10px] text-gray-400 uppercase font-black tracking-widest mb-1">Ganhos do Mês</p>
+                        <h3 class="text-2xl md:text-3xl delicate-currency text-green-600" id="stat-revenue-dash">R$ 0,00</h3>
+                    </div>
+                    <div class="card p-6 md:p-8 border-t-4 border-red-300">
+                        <p class="text-[10px] text-gray-400 uppercase font-black tracking-widest mb-1">Gastos do Mês</p>
+                        <h3 class="text-2xl md:text-3xl delicate-currency text-red-500" id="stat-expenses-dash">R$ 0,00</h3>
+                    </div>
+                    <div class="card p-6 md:p-8 border-t-4 border-blue-500 sm:col-span-2 md:col-span-1">
+                        <p class="text-[10px] text-gray-400 uppercase font-black tracking-widest mb-1">Lucro Total</p>
+                        <h3 class="text-2xl md:text-3xl delicate-currency text-blue-600" id="stat-profit-dash">R$ 0,00</h3>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-8">
+                    <div class="card p-6 border-l-4 border-button flex items-center gap-4">
+                        <div class="text-3xl text-button"><i class="fas fa-users-viewfinder"></i></div>
+                        <div>
+                            <p class="text-[10px] text-gray-400 uppercase font-black tracking-widest">Total de Clientes</p>
+                            <h3 class="text-2xl font-extrabold text-gray-800" id="stat-total-clients">0</h3>
+                        </div>
+                    </div>
+                    <div class="card p-6 border-l-4 border-rosa-suave flex items-center gap-4">
+                        <div class="text-3xl text-button"><i class="fas fa-user-plus"></i></div>
+                        <div>
+                            <p class="text-[10px] text-gray-400 uppercase font-black tracking-widest">Novas Clientes (Mês)</p>
+                            <h3 class="text-2xl font-extrabold text-rosa-botao" id="stat-new-clients">0</h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 md:gap-8">
+                    <div class="card p-6 md:p-8 h-80 md:h-[400px]"><h4 class="font-bold text-lg mb-4 md:mb-8">Receita por Método</h4><canvas id="paymentsChart"></canvas></div>
+                    <div class="card p-6 md:p-8 h-80 md:h-[400px]"><h4 class="font-bold text-lg mb-4 md:mb-8">Faturamento Mensal</h4><canvas id="monthlyBillingChart"></canvas></div>
+                </div>
+            </section>
+
+            <!-- Agenda -->
+            <section id="page-agenda" class="page-content hidden space-y-6 md:space-y-8">
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 md:gap-8">
+                    <div class="card p-6 md:p-8 lg:col-span-1 border border-menu h-fit text-center">
+                        <div class="flex items-center justify-between mb-6">
+                            <button onclick="changeMonth(-1)" class="text-button font-black text-xl p-2 hover:bg-rosa-suave rounded-full transition">‹</button>
+                            <div id="calendar-header" class="font-black text-gray-800 text-lg uppercase tracking-widest"></div>
+                            <button onclick="changeMonth(1)" class="text-button font-black text-xl p-2 hover:bg-rosa-suave rounded-full transition">›</button>
+                        </div>
+                        <div class="grid grid-cols-7 text-[10px] font-bold text-gray-400 uppercase mb-4">
+                            <div>Dom</div><div>Seg</div><div>Ter</div><div>Qua</div><div>Qui</div><div>Sex</div><div>Sáb</div>
+                        </div>
+                        <div id="calendar-days" class="grid grid-cols-7 gap-2 calendar-grid text-sm font-bold"></div>
+                        <button onclick="openModal('block-time')" class="mt-8 w-full py-3 border-2 border-dashed border-gray-200 text-gray-400 rounded-2xl font-black text-xs uppercase hover:border-button hover:text-button transition">
+                            <i class="fas fa-lock"></i> Bloquear Horário
+                        </button>
+                    </div>
+                    <div class="card p-6 md:p-8 lg:col-span-2">
+                        <h4 class="font-bold text-xl flex justify-between border-b pb-6 mb-6">
+                            <span><i class="fas fa-clock text-button mr-2"></i> <span id="selected-date-label" class="font-black">Hoje</span></span>
+                        </h4>
+                        <div id="daily-timeline" class="space-y-4 max-h-[600px] overflow-y-auto pr-2 font-medium"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Clientes -->
+            <section id="page-clientes" class="page-content hidden space-y-8">
+                <div class="card p-6 md:p-8">
+                    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8">
+                        <h4 class="font-bold text-2xl tracking-tight text-gray-800"><i class="fas fa-person-dress text-button mr-2"></i> Clientes</h4>
+                        <div class="flex gap-3 w-full md:w-auto">
+                            <input type="text" id="search-client" oninput="renderClients()" placeholder="Procurar nome..." class="flex-1 md:w-64 p-3 bg-gray-50 border-none rounded-xl outline-none focus:ring-2 focus:ring-rosa-botao text-sm font-medium">
+                            <button onclick="openModal('add-client')" class="bg-button text-white px-6 md:px-8 py-3 rounded-2xl text-sm font-black shadow-lg transition">+ Nova</button>
+                        </div>
+                    </div>
+                    <div class="overflow-x-auto -mx-6 md:mx-0">
+                        <table class="w-full text-left min-w-[600px]">
+                            <thead class="text-gray-400 text-[10px] uppercase font-black tracking-widest border-b">
+                                <tr>
+                                    <th class="py-5 px-6">Nome da Cliente</th>
+                                    <th class="py-5 px-2 text-center">Gasto Total</th>
+                                    <th class="py-5 px-2 text-center">WhatsApp</th>
+                                    <th class="py-5 px-6 text-right">Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody id="clients-table-body" class="divide-y divide-gray-50 text-sm font-medium"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Cobranças -->
+            <section id="page-cobrancas" class="page-content hidden space-y-8">
+                <div class="flex flex-col md:flex-row gap-6 items-end justify-between">
+                    <div class="flex flex-wrap gap-4 items-center w-full md:w-auto">
+                        <div class="flex-1 md:flex-none min-w-[140px]">
+                            <label class="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2 block">Início</label>
+                            <input type="date" id="filter-start" class="w-full p-3 bg-menu rounded-xl border-none text-xs font-bold outline-none">
+                        </div>
+                        <div class="flex-1 md:flex-none min-w-[140px]">
+                            <label class="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2 block">Fim</label>
+                            <input type="date" id="filter-end" class="w-full p-3 bg-menu rounded-xl border-none text-xs font-bold outline-none">
+                        </div>
+                        <button onclick="renderCobrancas()" class="bg-button text-white px-6 py-3 rounded-xl md:mt-6 font-bold hover:opacity-90 transition">Filtrar</button>
+                    </div>
+                    <button onclick="openModal('add-billing')" class="w-full md:w-auto bg-button text-white px-8 py-3 rounded-2xl text-sm font-black shadow-lg hover:opacity-90 transition">
+                        <i class="fas fa-plus mr-2"></i> Registar Cobrança
+                    </button>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-8">
+                    <div class="card p-6 md:p-8 border-l-8 border-green-500">
+                        <p class="text-xs text-gray-400 uppercase font-black tracking-widest">Total Recebido</p>
+                        <h4 class="text-2xl md:text-3xl delicate-currency text-green-600 mt-2" id="total-cobranca-pago">R$ 0,00</h4>
+                    </div>
+                    <div class="card p-6 md:p-8 border-l-8 border-red-500">
+                        <p class="text-xs text-gray-400 uppercase font-black tracking-widest">Total Pendente</p>
+                        <h4 class="text-2xl md:text-3xl delicate-currency text-red-600 mt-2" id="total-cobranca-pendente">R$ 0,00</h4>
+                    </div>
+                </div>
+                <div class="card p-4 md:p-8 overflow-x-auto -mx-4 md:mx-0">
+                    <table class="w-full text-left min-w-[600px]">
+                        <thead class="text-gray-400 text-[10px] uppercase font-black tracking-widest border-b">
+                            <tr>
+                                <th class="py-5 px-4">Data</th>
+                                <th class="py-5 px-2">Cliente / Descrição</th>
+                                <th class="py-5 px-2 text-center">Valor</th>
+                                <th class="py-5 px-2 text-center">Status</th>
+                                <th class="py-5 px-4 text-right">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="cobrancas-table-body" class="divide-y divide-gray-50 text-sm font-medium"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Financeiro -->
+            <section id="page-financeiro" class="page-content hidden space-y-8">
+                <div class="flex flex-col md:flex-row gap-6 items-end justify-between">
+                    <div class="w-full md:w-64">
+                        <label class="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2 block">Mês Selecionado</label>
+                        <input type="month" id="finance-month-filter" onchange="renderFinanceiro()" class="w-full p-4 bg-menu border-none rounded-2xl outline-none text-button font-black">
+                    </div>
+                    <div class="flex gap-4 w-full md:w-auto">
+                        <button onclick="openModal('add-finance', {type: 'receita'})" class="flex-1 bg-green-500 text-white px-4 md:px-6 py-4 rounded-2xl font-black flex items-center justify-center gap-2 shadow-lg transition"><i class="fas fa-plus"></i> Entrada</button>
+                        <button onclick="openModal('add-finance', {type: 'despesa'})" class="flex-1 bg-red-500 text-white px-4 md:px-6 py-4 rounded-2xl font-black flex items-center justify-center gap-2 shadow-lg transition"><i class="fas fa-minus"></i> Saída</button>
+                    </div>
+                </div>
+                <div id="finance-totals-cards" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 md:gap-6"></div>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 md:gap-8">
+                    <div class="card p-6 md:p-8"><h4 class="font-black text-xl mb-6 text-green-600">Entradas</h4><div id="income-list" class="space-y-4"></div></div>
+                    <div class="card p-6 md:p-8"><h4 class="font-black text-xl mb-6 text-red-500">Saídas</h4><div id="expense-list" class="space-y-4"></div></div>
+                </div>
+            </section>
+
+            <!-- Serviços -->
+            <section id="page-servicos" class="page-content hidden space-y-8">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                    <h4 class="font-black text-2xl md:text-3xl text-gray-800 tracking-tight"><i class="fas fa-scissors text-button mr-2"></i> Serviços & Pacotes</h4>
+                    <div class="flex gap-2 w-full md:w-auto">
+                        <button onclick="openModal('add-service')" class="flex-1 md:flex-none bg-button text-white px-4 md:px-6 py-3 rounded-2xl font-black shadow-lg transition text-sm">+ Serviço</button>
+                        <button onclick="openModal('add-package')" class="flex-1 md:flex-none bg-gray-800 text-white px-4 md:px-6 py-3 rounded-2xl font-black shadow-lg transition text-sm">+ Pacote</button>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 md:gap-10">
+                    <div>
+                        <h5 class="text-sm font-black uppercase text-gray-400 tracking-widest mb-6 border-b pb-2"><i class="fas fa-scissors mr-2 text-button"></i> Serviços</h5>
+                        <div id="services-list-container" class="space-y-4"></div>
+                    </div>
+                    <div>
+                        <h5 class="text-sm font-black uppercase text-gray-400 tracking-widest mb-6 border-b pb-2"><i class="fas fa-gift mr-2 text-button"></i> Pacotes</h5>
+                        <div id="packages-list-container" class="space-y-4"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Mensagens -->
+            <section id="page-mensagens" class="page-content hidden space-y-8">
+                <div class="card p-6 md:p-8">
+                    <div class="flex justify-between items-center mb-8">
+                        <h4 class="font-black text-2xl text-gray-800"><i class="fab fa-whatsapp text-whatsapp mr-2"></i> Modelos</h4>
+                        <button onclick="openModal('add-message')" class="bg-button text-white px-6 py-2 rounded-xl text-sm font-black shadow transition">+ Criar</button>
+                    </div>
+                    <div id="messages-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6"></div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Modais -->
+    <div id="modal-overlay" class="fixed inset-0 bg-black/50 backdrop-blur-md z-50 hidden flex items-center justify-center p-4">
+        <div id="modal-content" class="bg-white rounded-[2.5rem] w-full max-w-xl p-10 relative shadow-2xl overflow-y-auto max-h-[90vh] border border-gray-100">
+            <button onclick="closeModal()" class="absolute top-6 right-6 text-3xl text-gray-300 hover:text-button">&times;</button>
+            <div id="modal-body"></div>
+        </div>
+    </div>
+
+    <script>
+        // 1. Dados e Estado Inicial
+        const dailyPhrases = ["A beleza começa no momento em que você decide ser você mesma.", "Seu talento transforma vidas e eleva a autoestima.", "Acredite no seu brilho: você é artista da sua jornada.", "Cada atendimento é uma oportunidade de espalhar confiança.", "O sucesso é a soma de pequenos cuidados feitos com grande técnica.", "Seu Studio é um lugar de cura, renovação e muita luz.", "Inspire suas clientes com a sua paixão genuína.", "Não venda apenas serviços, venda a experiência única.", "O segredo do seu crescimento é a constância nos detalhes.", "Sua visão transforma o espelho em um aliado de sorrisos.", "Empreender na beleza é colorir o mundo com mais alegria.", "Seja a referência de autocuidado que você deseja ver.", "Grandes sonhos exigem mãos talentosas e coragem.", "O Studio Luana Storck é o reflexo da sua força.", "Transforme desafios em aprendizados e clientes em amigas.", "A disciplina é o segredo para construir um negócio próspero.", "Hoje é um ótimo dia para fazer alguém se sentir especial.", "Seu esforço diário é a base sólida da sua prosperidade.", "Mantenha o foco na excelência; o lucro é consequência.", "Investir no seu conhecimento é o seu maior diferencial.", "Acalme o coração: você está construindo algo grandioso.", "Pequenos detalhes fazem de você uma especialista única.", "Sua energia acolhedora fideliza de verdade.", "Você é a CEO do seu destino. Lidere com garra.", "Valorize seu tempo; você proporciona transformação.", "Criatividade é a alma do seu negócio. Ouse encantar!", "Lembre-se do propósito maior que te fez começar.", "O mundo precisa da luz que só você sabe proporcionar.", "Um planejamento hoje garante a tranquilidade de amanhã.", "Celebre com alegria cada pequena conquista.", "O melhor ainda está por vir. Continue brilhando sempre!"];
+
+        let state = {
+            user: null,
+            clients: JSON.parse(localStorage.getItem('sls_clients')) || [{ id: 1, name: 'Mariana Silva', phone: '11999999999', anamnese: 'Pele sensível.', createdAt: '01/01/2024' }],
+            appointments: JSON.parse(localStorage.getItem('sls_appointments')) || [],
+            services: JSON.parse(localStorage.getItem('sls_services')) || [{ id: 1, name: 'Limpeza de Pele', price: 150, duration: '60 min', category: 'Pele', description: 'Remoção de cravos.' }],
+            packages: JSON.parse(localStorage.getItem('sls_packages')) || [{ id: 1, name: 'Combo Glow', price: 400, sessions: 4, description: 'Tratamento facial.' }],
+            transactions: JSON.parse(localStorage.getItem('sls_transactions')) || [],
+            messages: JSON.parse(localStorage.getItem('sls_messages')) || [
+                { id: 1, title: 'Confirmação', text: 'Olá {NOME}, passando para confirmar o seu horário às {HORA}? 🌸' },
+                { id: 2, title: 'Aniversário', text: 'Parabéns, {NOME}! Temos um presente especial para si! 🎂🌸' },
+                { id: 3, title: 'Natal', text: 'Feliz Natal, {NOME}! Muita luz e beleza! 🎄✨' },
+                { id: 4, title: 'Ano Novo', text: 'Feliz Ano Novo, {NOME}! Esperamos por si em breve! 🥂⭐' }
+            ],
+            currentDate: new Date(),
+            selectedDate: new Date().toLocaleDateString('pt-BR')
+        };
+
+        const hoursOfDay = ["08:00", "09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00", "19:00", "20:00", "21:00", "22:00"];
+
+        // --- 2. FUNÇÕES DE INTERFACE ---
+        function notify(msg) {
+            const box = document.getElementById('notification-box');
+            document.getElementById('notification-message').innerText = msg;
+            box.style.display = 'flex';
+            setTimeout(() => { box.style.display = 'none'; }, 3000);
+        }
+
+        function toggleMobileMenu() {
+            const sidebar = document.getElementById('app-sidebar');
+            const overlay = document.getElementById('sidebar-overlay');
+            sidebar.classList.toggle('open');
+            overlay.classList.toggle('open');
+        }
+
+        function navigate(pageId) {
+            window.currentPage = pageId;
+            document.querySelectorAll('.page-content').forEach(p => p.classList.add('hidden'));
+            const target = document.getElementById('page-' + pageId);
+            if (target) target.classList.remove('hidden');
+            
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('active');
+                if(btn.dataset.page === pageId) btn.classList.add('active');
+            });
+            
+            document.getElementById('page-title').innerText = pageId.charAt(0).toUpperCase() + pageId.slice(1);
+            updatePageData(pageId);
+
+            const sidebar = document.getElementById('app-sidebar');
+            const overlay = document.getElementById('sidebar-overlay');
+            if (sidebar.classList.contains('open')) {
+                sidebar.classList.remove('open');
+                overlay.classList.remove('open');
+            }
+        }
+
+        // --- 3. AUTENTICAÇÃO E INICIALIZAÇÃO ---
+        function handleLogin() {
+            const u = document.getElementById('login-user').value, p = document.getElementById('login-pass').value;
+            if (u.toLowerCase() === 'luana' && p === '1234') {
+                state.user = { name: 'Luana' };
+                document.getElementById('login-screen').classList.add('hidden');
+                document.getElementById('app-shell').classList.remove('hidden');
+                initApp();
+            } else { notify("Acesso negado."); }
+        }
+
+        function logout() { location.reload(); }
+
+        function initApp() {
+            const day = new Date().getDate();
+            document.getElementById('motivational-phrase').innerText = dailyPhrases[(day - 1) % dailyPhrases.length];
+            const now = new Date(), y = now.getFullYear(), m = (now.getMonth() + 1).toString().padStart(2, '0');
+            document.getElementById('finance-month-filter').value = `${y}-${m}`;
+            document.getElementById('filter-start').value = `${y}-${m}-01`;
+            document.getElementById('filter-end').value = now.toISOString().split('T')[0];
+            navigate('dashboard');
+        }
+
+        function updatePageData(p) {
+            if(p === 'dashboard') updateDashboard();
+            if(p === 'agenda') renderCalendar();
+            if(p === 'clientes') renderClients();
+            if(p === 'cobrancas') renderCobrancas();
+            if(p === 'financeiro') renderFinanceiro();
+            if(p === 'servicos') renderServicosEPacotes();
+            if(p === 'mensagens') renderMessages();
+        }
+
+        function saveData() {
+            localStorage.setItem('sls_clients', JSON.stringify(state.clients));
+            localStorage.setItem('sls_appointments', JSON.stringify(state.appointments));
+            localStorage.setItem('sls_services', JSON.stringify(state.services));
+            localStorage.setItem('sls_packages', JSON.stringify(state.packages));
+            localStorage.setItem('sls_transactions', JSON.stringify(state.transactions));
+            localStorage.setItem('sls_messages', JSON.stringify(state.messages));
+        }
+
+        // --- 4. MÓDULOS DE RENDERIZAÇÃO ---
+        function updateDashboard() {
+            const cur = `${(new Date().getMonth() + 1).toString().padStart(2, '0')}/${new Date().getFullYear()}`;
+            const mt = state.transactions.filter(t => t.date.includes(cur));
+            const rev = mt.filter(t => t.type === 'receita' && t.status === 'pago').reduce((a, b) => a + b.amount, 0);
+            const exp = mt.filter(t => t.type === 'despesa').reduce((a, b) => a + b.amount, 0);
+            document.getElementById('stat-revenue-dash').innerText = `R$ ${rev.toFixed(2)}`;
+            document.getElementById('stat-expenses-dash').innerText = `R$ ${exp.toFixed(2)}`;
+            document.getElementById('stat-profit-dash').innerText = `R$ ${(rev - exp).toFixed(2)}`;
+            document.getElementById('stat-total-clients').innerText = state.clients.length;
+            document.getElementById('stat-new-clients').innerText = state.clients.filter(c => c.createdAt && c.createdAt.includes(cur)).length;
+            renderCharts();
+        }
+
+        function renderCalendar() {
+            const container = document.getElementById('calendar-days'), header = document.getElementById('calendar-header'), m = state.currentDate.getMonth(), y = state.currentDate.getFullYear();
+            if (!container || !header) return;
+            header.innerText = new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeric' }).format(state.currentDate);
+            container.innerHTML = '';
+            for (let i = 0; i < new Date(y, m, 1).getDay(); i++) container.innerHTML += '<div></div>';
+            for (let d = 1; d <= new Date(y, m + 1, 0).getDate(); d++) {
+                const ds = `${d.toString().padStart(2, '0')}/${(m + 1).toString().padStart(2, '0')}/${y}`, has = state.appointments.some(a => a.date === ds), is = ds === state.selectedDate;
+                container.innerHTML += `<div onclick="selectDate('${ds}')" class="${is ? 'active' : ''} relative font-bold text-xs">${d}${has && !is ? '<span class="absolute bottom-1 w-1 h-1 bg-button rounded-full"></span>' : ''}</div>`;
+            }
+            renderTimeline();
+        }
+
+        function selectDate(d) { state.selectedDate = d; document.getElementById('selected-date-label').innerText = d; renderCalendar(); }
+        function changeMonth(v) { state.currentDate.setMonth(state.currentDate.getMonth() + v); renderCalendar(); }
+
+        function renderTimeline() {
+            const c = document.getElementById('daily-timeline'), da = state.appointments.filter(a => a.date === state.selectedDate);
+            c.innerHTML = hoursOfDay.map(h => {
+                const a = da.find(ap => ap.time === h);
+                if (!a) return `<div class="time-slot flex items-center gap-4 p-3 border border-gray-50 rounded-xl hover:bg-gray-50 group"><span class="font-black text-gray-300 w-10 text-xs">${h}</span><div class="flex-1 text-gray-300 text-[10px] italic">Livre</div><button onclick="openModal('add-appointment', '${h}')" class="opacity-0 md:group-hover:opacity-100 bg-rosa-suave text-button font-black text-[9px] px-3 py-1 rounded-lg">Agendar</button></div>`;
+                if (a.status === 'bloqueado') return `<div class="time-slot status-bloqueado p-3 rounded-xl flex justify-between"><div class="flex gap-4 items-center"><span class="font-black text-gray-500 w-10 text-xs">${h}</span><span class="font-black text-gray-600 uppercase text-[9px]"><i class="fas fa-lock mr-2"></i> ${a.service}</span></div><button onclick="deleteAppt(${a.id})" class="text-gray-300"><i class="fas fa-trash-can text-sm"></i></button></div>`;
+                const isC = a.status === 'concluido';
+                return `<div class="time-slot p-3 rounded-2xl flex items-center justify-between bg-menu/40 border border-white shadow-sm ${isC ? 'status-concluido' : 'border-l-4 border-l-button'}">
+                    <div class="flex items-center gap-3">
+                        <div class="bg-white p-2 rounded-xl shadow-sm text-center min-w-[50px]"><span class="font-black text-button text-sm">${h}</span></div>
+                        <div><p class="font-bold text-gray-800 text-xs">${a.clientName}</p><p class="text-[9px] text-gray-500 font-bold uppercase">${a.service}</p></div>
+                    </div>
+                    <div class="flex gap-2">
+                        ${!isC ? `<button onclick="updateApptStatus(${a.id}, 'concluido')" class="bg-button text-white font-bold text-[8px] px-3 py-1 rounded-lg">FEITO</button>` : '<span class="text-green-500 font-bold text-[9px] pr-1">✓</span>'}
+                        <button onclick="deleteAppt(${a.id})" class="text-gray-300"><i class="fas fa-trash-can text-xs"></i></button>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function renderClients() {
+            const s = document.getElementById('search-client').value.toLowerCase();
+            document.getElementById('clients-table-body').innerHTML = state.clients.filter(c => c.name.toLowerCase().includes(s)).map(c => {
+                const total = state.transactions.filter(t => t.type === 'receita' && t.status === 'pago' && t.description.includes(c.name)).reduce((s, t) => s + t.amount, 0);
+                return `<tr>
+                    <td class="py-5 px-6 font-bold text-gray-700">${c.name}</td>
+                    <td class="py-5 px-2 text-center delicate-currency text-lg text-button">R$ ${total.toFixed(2)}</td>
+                    <td class="py-5 px-2 text-center flex justify-center"><button onclick="sendWhatsApp('${c.phone}', 'Olá ${c.name}!')" class="text-cor-whatsapp hover:scale-110 transition"><i class="fab fa-whatsapp text-xl"></i></button></td>
+                    <td class="py-5 px-6 text-right">
+                        <div class="flex justify-end gap-2 items-center">
+                            <button onclick="openModal('add-client', ${c.id})" class="text-blue-400 p-2"><i class="fas fa-edit"></i></button>
+                            <button onclick="deleteClient(${c.id})" class="text-red-400 p-2"><i class="fas fa-trash-can"></i></button>
+                            <button onclick="viewClientDetails(${c.id})" class="text-xs bg-menu text-button font-bold px-3 py-1 rounded-lg">Ficha</button>
+                        </div>
+                    </td>
+                </tr>`;
+            }).join('');
+        }
+
+        function renderCobrancas() {
+            const startStr = document.getElementById('filter-start').value;
+            const endStr = document.getElementById('filter-end').value;
+            if(!startStr || !endStr) return;
+            const start = new Date(startStr); const end = new Date(endStr); end.setHours(23, 59, 59);
+            const data = state.transactions.filter(t => {
+                if(t.type !== 'receita') return false;
+                const [d, m, y] = t.date.split('/');
+                const dt = new Date(`${y}-${m}-${d}`);
+                return dt >= start && dt <= end;
+            }).reverse();
+            document.getElementById('total-cobranca-pago').innerText = `R$ ${data.filter(t => t.status === 'pago').reduce((s, t) => s + t.amount, 0).toFixed(2)}`;
+            document.getElementById('total-cobranca-pendente').innerText = `R$ ${data.filter(t => t.status === 'pendente').reduce((s, t) => s + t.amount, 0).toFixed(2)}`;
+            document.getElementById('cobrancas-table-body').innerHTML = data.map(t => `
+                <tr class="border-b border-gray-50">
+                    <td class="py-5 px-4 text-gray-400 font-bold">${t.date}</td>
+                    <td class="py-5 px-2 font-bold">${t.description}</td>
+                    <td class="py-5 px-2 text-center delicate-currency text-lg font-bold">R$ ${t.amount.toFixed(2)}</td>
+                    <td class="py-5 px-2 text-center"><span class="status-${t.status}">${t.status}</span></td>
+                    <td class="py-5 px-4 text-right flex justify-end gap-3">
+                        ${t.status === 'pendente' ? `<button onclick="baixarCobranca(${t.id})" class="text-green-500 font-bold text-[10px] uppercase">Baixar</button>` : ''}
+                        <button onclick="openModal('add-billing', ${t.id})" class="text-blue-400"><i class="fas fa-edit"></i></button>
+                        <button onclick="deleteTrans(${t.id})" class="text-gray-300 hover:text-red-400 transition"><i class="fas fa-trash-can"></i></button>
+                    </td>
+                </tr>`).join('');
+        }
+
+        function renderFinanceiro() {
+            const filter = document.getElementById('finance-month-filter').value;
+            if(!filter) return;
+            const [y, m] = filter.split('-'); const tag = `${m}/${y}`;
+            const transactions = state.transactions.filter(t => t.date.includes(tag));
+            const income = transactions.filter(t => t.type === 'receita' && t.status === 'pago').reduce((s, t) => s + t.amount, 0);
+            const expense = transactions.filter(t => t.type === 'despesa').reduce((s, t) => s + t.amount, 0);
+            document.getElementById('finance-totals-cards').innerHTML = `
+                <div class="card p-4 md:p-6 border-l-4 border-green-500"><p class="text-[10px] text-gray-400 uppercase font-black">Entradas</p><h3 class="text-lg md:text-2xl delicate-currency text-green-600">R$ ${income.toFixed(2)}</h3></div>
+                <div class="card p-4 md:p-6 border-l-4 border-red-500"><p class="text-[10px] text-gray-400 uppercase font-black">Saídas</p><h3 class="text-lg md:text-2xl delicate-currency text-red-600">R$ ${expense.toFixed(2)}</h3></div>
+                <div class="card p-4 md:p-6 border-l-4 border-blue-500"><p class="text-[10px] text-gray-400 uppercase font-black">Saldo</p><h3 class="text-lg md:text-2xl delicate-currency text-blue-600">R$ ${(income - expense).toFixed(2)}</h3></div>
+            `;
+            document.getElementById('income-list').innerHTML = transactions.filter(t => t.type === 'receita').map(t => `
+                <div class="flex justify-between items-center p-3 bg-gray-50 rounded-xl group">
+                    <div><p class="font-bold text-sm">${t.description}</p><p class="text-[10px] text-gray-400">${t.date}</p></div>
+                    <div class="flex items-center gap-2">
+                        <p class="text-green-600 font-bold delicate-currency text-sm">R$ ${t.amount.toFixed(2)}</p>
+                        <button onclick="openModal('add-finance', {id: ${t.id}, type: 'receita'})" class="text-blue-400 text-xs"><i class="fas fa-edit"></i></button>
+                        <button onclick="deleteTrans(${t.id})" class="text-red-300 text-xs"><i class="fas fa-trash-can"></i></button>
+                    </div>
+                </div>`).join('') || '<p class="text-center text-gray-300 py-4 text-xs">Sem entradas</p>';
+            document.getElementById('expense-list').innerHTML = transactions.filter(t => t.type === 'despesa').map(t => `
+                <div class="flex justify-between items-center p-3 bg-gray-50 rounded-xl group">
+                    <div><p class="font-bold text-sm">${t.description}</p><p class="text-[10px] text-gray-400">${t.date}</p></div>
+                    <div class="flex items-center gap-2">
+                        <p class="text-red-500 font-bold delicate-currency text-sm">R$ ${t.amount.toFixed(2)}</p>
+                        <button onclick="openModal('add-finance', {id: ${t.id}, type: 'despesa'})" class="text-blue-400 text-xs"><i class="fas fa-edit"></i></button>
+                        <button onclick="deleteTrans(${t.id})" class="text-red-300 text-xs"><i class="fas fa-trash-can"></i></button>
+                    </div>
+                </div>`).join('') || '<p class="text-center text-gray-300 py-4 text-xs">Sem saídas</p>';
+        }
+
+        function renderMessages() {
+            document.getElementById('messages-grid').innerHTML = state.messages.map(m => `
+                <div class="card p-6 group">
+                    <div class="flex justify-between items-start mb-4">
+                        <h6 class="font-black text-button uppercase text-xs">${m.title}</h6>
+                        <div class="flex gap-2">
+                            <button onclick="openModal('add-message', ${m.id})" class="text-gray-300 hover:text-button"><i class="fas fa-edit text-sm"></i></button>
+                            <button onclick="deleteMessage(${m.id})" class="text-gray-300 hover:text-red-400"><i class="fas fa-trash-can text-sm"></i></button>
+                        </div>
+                    </div>
+                    <p class="text-sm text-gray-600 leading-relaxed italic mb-4">"${m.text}"</p>
+                    <button onclick="promptClientForMessage('${m.text.replace(/'/g, "\\'")}')" class="w-full py-3 bg-whatsapp text-white rounded-xl text-xs font-bold uppercase flex items-center justify-center gap-2 shadow-sm">
+                        <i class="fab fa-whatsapp text-lg"></i> Enviar WhatsApp
+                    </button>
+                </div>`).join('');
+        }
+
+        function renderServicosEPacotes() {
+            document.getElementById('services-list-container').innerHTML = state.services.map(s => `
+                <div class="card p-4 bg-menu/40 hover:bg-rosa-suave transition group">
+                    <div class="flex justify-between items-center">
+                        <div><p class="font-bold text-gray-800 text-sm">${s.name}</p><p class="text-[10px] text-gray-400 font-black uppercase">${s.category} • ${s.duration}</p></div>
+                        <div class="text-right">
+                            <p class="delicate-currency text-button font-bold">R$ ${s.price.toFixed(2)}</p>
+                            <div class="flex gap-2 mt-1 justify-end">
+                                <button onclick="openModal('add-service', ${s.id})" class="text-blue-400 text-xs"><i class="fas fa-edit"></i></button>
+                                <button onclick="deleteService(${s.id})" class="text-red-400 text-xs"><i class="fas fa-trash"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                </div>`).join('');
+            document.getElementById('packages-list-container').innerHTML = state.packages.map(p => `
+                <div class="card p-4 bg-gray-800 text-white relative group">
+                    <div class="flex justify-between items-start">
+                        <div><h6 class="font-black text-sm uppercase">${p.name}</h6><p class="text-[10px] text-button font-bold">${p.sessions} Sessões</p></div>
+                        <p class="delicate-currency text-lg">R$ ${p.price.toFixed(2)}</p>
+                    </div>
+                    <div class="flex gap-2 mt-2 justify-end">
+                        <button onclick="openModal('add-package', ${p.id})" class="text-blue-300 text-xs"><i class="fas fa-edit"></i></button>
+                        <button onclick="deletePackage(${p.id})" class="text-red-400 text-xs"><i class="fas fa-trash"></i></button>
+                    </div>
+                </div>`).join('');
+        }
+
+        function renderCharts() {
+            const ctx1 = document.getElementById('paymentsChart'), ctx2 = document.getElementById('monthlyBillingChart');
+            if (!ctx1 || !ctx2) return;
+            if (window.pChart) window.pChart.destroy(); if (window.mChart) window.mChart.destroy();
+            const pix = state.transactions.filter(t => t.method === 'PIX' && t.status === 'pago').reduce((s,t)=>s+t.amount,0);
+            const cash = state.transactions.filter(t => t.method === 'Dinheiro' && t.status === 'pago').reduce((s,t)=>s+t.amount,0);
+            const card = state.transactions.filter(t => t.method === 'Cartão' && t.status === 'pago').reduce((s,t)=>s+t.amount,0);
+            
+            window.pChart = new Chart(ctx1.getContext('2d'), { 
+                type: 'doughnut', 
+                data: { 
+                    labels: ['PIX', 'Dinheiro', 'Cartão'], 
+                    datasets: [{ 
+                        data: [pix || 1, cash || 1, card || 1], 
+                        backgroundColor: ['#4ADE80', '#FEF08A', '#FFCC80'],
+                        borderWidth: 0 
+                    }] 
+                }, 
+                options: { responsive: true, maintainAspectRatio: false } 
+            });
+
+            const labels = [], values = []; const now = new Date();
+            for(let i=5; i>=0; i--){ const d=new Date(now.getFullYear(), now.getMonth()-i, 1); labels.push(new Intl.DateTimeFormat('pt-BR',{month:'short'}).format(d)); values.push(state.transactions.filter(t=>t.type==='receita'&&t.status==='pago'&&t.date.includes(`${(d.getMonth()+1).toString().padStart(2,'0')}/${d.getFullYear()}`)).reduce((s,t)=>s+t.amount,0)); }
+            window.mChart = new Chart(ctx2.getContext('2d'), { type: 'bar', data: { labels, datasets: [{ label: 'Faturamento', data: values, backgroundColor: '#D98FA3', borderRadius: 8 }] }, options: { responsive: true, maintainAspectRatio: false } });
+        }
+
+        // --- 5. FUNÇÕES DE APOIO E MODAIS ---
+        function switchClientTab(tab) {
+            const basic = document.getElementById('section-basic');
+            const anamnese = document.getElementById('section-anamnese');
+            const btnBasic = document.getElementById('tab-basic');
+            const btnAnamnese = document.getElementById('tab-anamnese');
+            if (tab === 'basic') {
+                basic.classList.remove('hidden'); anamnese.classList.add('hidden');
+                btnBasic.classList.add('text-button', 'border-button', 'border-b-2');
+                btnAnamnese.classList.remove('text-button', 'border-button', 'border-b-2');
+                btnBasic.classList.remove('text-gray-400');
+                btnAnamnese.classList.add('text-gray-400');
+            } else {
+                basic.classList.add('hidden'); anamnese.classList.remove('hidden');
+                btnAnamnese.classList.add('text-button', 'border-button', 'border-b-2');
+                btnBasic.classList.remove('text-button', 'border-button', 'border-b-2');
+                btnAnamnese.classList.remove('text-gray-400');
+                btnBasic.classList.add('text-gray-400');
+            }
+        }
+
+        function openModal(type, data = null) {
+            const body = document.getElementById('modal-body'); document.getElementById('modal-overlay').classList.remove('hidden');
+            if (type === 'add-appointment') {
+                body.innerHTML = `<h2 class="text-xl font-bold mb-6 text-center text-button">Agendamento</h2>
+                    <div class="space-y-4">
+                        <select id="form-cli" class="w-full p-4 border border-gray-100 rounded-2xl bg-gray-50 font-bold text-sm">${state.clients.map(c => `<option value="${c.name}">${c.name}</option>`).join('')}</select>
+                        <select id="form-srv" class="w-full p-4 border border-gray-100 rounded-2xl bg-gray-50 font-bold text-sm">${state.services.map(s => `<option value="${s.id}">${s.name} - R$ ${s.price}</option>`).join('')}</select>
+                        <div class="grid grid-cols-2 gap-3"><input type="date" id="form-dat" class="p-4 border border-gray-100 rounded-2xl bg-gray-50 font-bold text-xs" value="${state.selectedDate.split('/').reverse().join('-')}"><input type="time" id="form-tim" class="p-4 border border-gray-100 rounded-2xl bg-gray-50 font-bold text-xs" value="${data || '09:00'}"></div>
+                        <button onclick="saveAppt()" class="w-full py-4 bg-button text-white font-bold rounded-2xl shadow-lg uppercase text-sm">Confirmar</button>
+                    </div>`;
+            } else if (type === 'add-client') {
+                const client = data ? state.clients.find(c => c.id === data) : null;
+                body.innerHTML = `<h2 class="text-xl font-bold mb-6 text-center text-button">${client ? 'Editar' : 'Nova'} Cliente</h2>
+                    <div class="flex border-b border-gray-100 mb-6">
+                        <button onclick="switchClientTab('basic')" id="tab-basic" class="flex-1 py-2 font-bold text-sm text-button border-b-2 border-button transition">Dados</button>
+                        <button onclick="switchClientTab('anamnese')" id="tab-anamnese" class="flex-1 py-2 font-bold text-sm text-gray-400 transition">Anamnese</button>
+                    </div>
+                    <div id="section-basic" class="space-y-4">
+                        <input type="hidden" id="fc-id" value="${client ? client.id : ''}">
+                        <input type="text" id="fc-n" placeholder="Nome Completo" value="${client ? client.name : ''}" class="w-full p-4 border border-gray-100 rounded-2xl bg-gray-50 font-bold text-sm">
+                        <input type="text" id="fc-p" placeholder="WhatsApp" value="${client ? client.phone : ''}" class="w-full p-4 border border-gray-100 rounded-2xl bg-gray-50 font-bold text-sm">
+                    </div>
+                    <div id="section-anamnese" class="hidden space-y-4">
+                        <textarea id="fc-a" placeholder="Histórico, Alergias, Notas..." class="w-full h-48 p-4 border border-gray-100 rounded-2xl bg-gray-50 font-medium text-sm outline-none">${client ? (client.anamnese || '') : ''}</textarea>
+                    </div>
+                    <button onclick="saveCli()" class="w-full py-4 bg-button text-white font-bold rounded-2xl shadow-lg uppercase text-sm mt-6">Guardar</button>`;
+            } else if (type === 'add-billing') {
+                const item = data ? state.transactions.find(t => t.id === data) : null;
+                body.innerHTML = `<h2 class="text-xl font-bold mb-6 text-center text-button">${item ? 'Editar' : 'Registar'} Cobrança</h2>
+                    <div class="space-y-4">
+                        <input type="hidden" id="bill-id" value="${item ? item.id : ''}">
+                        <select id="bill-cli" class="w-full p-4 border border-gray-100 rounded-2xl bg-gray-50 font-bold text-sm">${state.clients.map(c => `<option value="${c.name}" ${item && item.description.includes(c.name) ? 'selected' : ''}>${c.name}</option>`).join('')}</select>
+                        <div class="grid grid-cols-2 gap-3"><input type="number" id="bill-am" placeholder="Valor" value="${item ? item.amount : ''}" class="w-full p-4 border border-gray-100 rounded-2xl bg-gray-50 font-bold text-sm"><input type="date" id="bill-dt" class="w-full p-4 border border-gray-100 rounded-2xl bg-gray-50 font-bold text-xs" value="${item ? item.date.split('/').reverse().join('-') : new Date().toISOString().split('T')[0]}"></div>
+                        <select id="bill-me" class="w-full p-4 border border-gray-100 rounded-2xl bg-gray-50 font-bold text-sm"><option value="PIX">PIX</option><option value="Dinheiro">Dinheiro</option><option value="Cartão">Cartão</option></select>
+                        <button onclick="saveBilling()" class="w-full py-4 bg-button text-white font-bold rounded-2xl shadow-lg uppercase text-sm">Gravar</button>
+                    </div>`;
+            } else if (type === 'add-finance') {
+                const item = data.id ? state.transactions.find(t => t.id === data.id) : null;
+                const isInc = data.type === 'receita';
+                body.innerHTML = `<h2 class="text-xl font-bold mb-6 text-center ${isInc ? 'text-green-500' : 'text-red-500'}">${item ? 'Editar' : 'Novo'} Lançamento</h2>
+                    <div class="space-y-4">
+                        <input type="hidden" id="fin-id" value="${item ? item.id : ''}">
+                        <input type="text" id="fin-de" placeholder="Descrição" value="${item ? item.description : ''}" class="w-full p-4 border border-gray-100 rounded-2xl bg-gray-50 font-bold text-sm">
+                        <div class="grid grid-cols-2 gap-3"><input type="number" id="fin-am" placeholder="Valor" value="${item ? item.amount : ''}" class="w-full p-4 border border-gray-100 rounded-2xl bg-gray-50 font-bold text-sm"><input type="date" id="fin-dt" class="w-full p-4 border border-gray-100 rounded-2xl bg-gray-50 font-bold text-xs" value="${item ? item.date.split('/').reverse().join('-') : new Date().toISOString().split('T')[0]}"></div>
+                        <button onclick="saveFin('${data.type}')" class="w-full py-4 ${isInc ? 'bg-green-500' : 'bg-red-500'} text-white font-bold rounded-2xl shadow-lg uppercase text-sm">Confirmar</button>
+                    </div>`;
+            } else if (type === 'add-service') {
+                const srv = data ? state.services.find(s => s.id === data) : null;
+                body.innerHTML = `<h2 class="text-xl font-bold mb-6 text-center text-button">${srv ? 'Editar' : 'Novo'} Serviço</h2>
+                    <div class="space-y-4">
+                        <input type="hidden" id="fs-id" value="${srv ? srv.id : ''}">
+                        <input type="text" id="fs-n" placeholder="Nome" value="${srv ? srv.name : ''}" class="w-full p-4 border border-gray-100 rounded-2xl bg-gray-50 font-bold text-sm">
+                        <div class="grid grid-cols-2 gap-3"><input type="number" id="fs-p" placeholder="Preço" value="${srv ? srv.price : ''}" class="w-full p-4 border border-gray-100 rounded-2xl bg-gray-50 font-bold text-sm"><input type="text" id="fs-d" placeholder="Duração" value="${srv ? srv.duration : ''}" class="w-full p-4 border border-gray-100 rounded-2xl bg-gray-50 font-bold text-sm"></div>
+                        <button onclick="saveSrv()" class="w-full py-4 bg-button text-white font-bold rounded-2xl shadow-lg uppercase text-sm">Salvar</button>
+                    </div>`;
+            } else if (type === 'add-package') {
+                const pkg = data ? state.packages.find(p => p.id === data) : null;
+                body.innerHTML = `<h2 class="text-xl font-bold mb-6 text-center text-gray-800">${pkg ? 'Editar' : 'Novo'} Pacote</h2>
+                    <div class="space-y-4">
+                        <input type="hidden" id="fp-id" value="${pkg ? pkg.id : ''}">
+                        <input type="text" id="fp-n" placeholder="Nome do Pacote" value="${pkg ? pkg.name : ''}" class="w-full p-4 border border-gray-100 rounded-2xl bg-gray-50 font-bold text-sm">
+                        <div class="grid grid-cols-2 gap-3">
+                            <input type="number" id="fp-p" placeholder="Preço" value="${pkg ? pkg.price : ''}" class="w-full p-4 border border-gray-100 rounded-2xl bg-gray-50 font-bold text-sm">
+                            <input type="number" id="fp-s" placeholder="Sessões" value="${pkg ? pkg.sessions : ''}" class="w-full p-4 border border-gray-100 rounded-2xl bg-gray-50 font-bold text-sm">
+                        </div>
+                        <button onclick="savePkg()" class="w-full py-4 bg-gray-800 text-white font-bold rounded-2xl shadow-lg uppercase text-sm">Salvar</button>
+                    </div>`;
+            } else if (type === 'add-message') {
+                const isE = data && typeof data === 'number'; const m = isE ? state.messages.find(x=>x.id===data) : { title: '', text: '' };
+                body.innerHTML = `<h2 class="text-xl font-bold mb-6 text-center text-button">Mensagem</h2>
+                    <div class="space-y-4"><input type="hidden" id="fm-id" value="${isE ? data : ''}"><input type="text" id="fm-t" value="${m.title}" placeholder="Título" class="w-full p-4 border rounded-2xl bg-gray-50 font-bold text-sm"><textarea id="fm-tx" placeholder="Texto..." class="w-full h-32 p-4 border rounded-2xl bg-gray-50 font-medium text-sm">${m.text}</textarea><button onclick="saveMsg()" class="w-full py-4 bg-button text-white font-bold rounded-2xl shadow-lg uppercase text-sm">Gravar</button></div>`;
+            } else if (type === 'block-time') {
+                body.innerHTML = `<h2 class="text-xl font-bold mb-6 text-center text-gray-500">Bloqueio</h2><div class="space-y-4"><input type="text" id="bl-re" placeholder="Motivo" class="w-full p-4 border rounded-2xl bg-gray-50 text-sm"><select id="bl-ti" class="w-full p-4 border rounded-2xl bg-gray-50 text-sm">${hoursOfDay.map(h => `<option value="${h}">${h}</option>`).join('')}</select><button onclick="saveBl()" class="w-full py-4 bg-gray-800 text-white font-bold rounded-2xl uppercase text-sm">Bloquear</button></div>`;
+            }
+        }
+
+        function closeModal() { document.getElementById('modal-overlay').classList.add('hidden'); }
+
+        // --- 6. FUNÇÕES DE PERSISTÊNCIA ---
+        function saveAppt() {
+            const cn = document.getElementById('form-cli').value, sid = document.getElementById('form-srv').value;
+            const d = document.getElementById('form-dat').value, t = document.getElementById('form-tim').value;
+            const s = state.services.find(x => x.id == sid); const fd = d.split('-').reverse().join('/');
+            state.appointments.push({ id: Date.now(), clientName: cn, service: s.name, date: fd, time: t, status: 'pendente' });
+            state.transactions.push({ id: Date.now()+1, type: 'receita', description: `Serviço: ${cn}`, amount: s.price, date: fd, status: 'pendente', method: 'Pendente' });
+            saveData(); closeModal(); renderCalendar(); notify("Agendado!");
+        }
+
+        function saveCli() {
+            const id = document.getElementById('fc-id')?.value; const n = document.getElementById('fc-n').value, p = document.getElementById('fc-p').value, a = document.getElementById('fc-a')?.value || "";
+            if(!n || !p) return;
+            if(id) { const i = state.clients.findIndex(c => c.id == id); state.clients[i] = { ...state.clients[i], name: n, phone: p, anamnese: a }; notify("Atualizada!"); }
+            else { state.clients.push({ id: Date.now(), name: n, phone: p, anamnese: a, createdAt: new Date().toLocaleDateString('pt-BR') }); notify("Cadastrada!"); }
+            saveData(); closeModal(); renderClients();
+        }
+
+        function saveBilling() {
+            const id = document.getElementById('bill-id').value; const c = document.getElementById('bill-cli').value;
+            const a = parseFloat(document.getElementById('bill-am').value); const d = document.getElementById('bill-dt').value;
+            const m = document.getElementById('bill-me').value; const date = d.split('-').reverse().join('/');
+            if(id) { const i = state.transactions.findIndex(t => t.id == id); state.transactions[i] = { ...state.transactions[i], description: `Cobrança: ${c}`, amount: a, date, method: m }; notify("Atualizado!"); }
+            else { state.transactions.push({ id: Date.now(), type: 'receita', description: `Cobrança: ${c}`, amount: a, date, method: m, status: 'pago' }); notify("Registado!"); }
+            saveData(); closeModal(); renderCobrancas(); updateDashboard();
+        }
+
+        function saveFin(type) {
+            const id = document.getElementById('fin-id').value; const de = document.getElementById('fin-de').value;
+            const am = parseFloat(document.getElementById('fin-am').value); const dt = document.getElementById('fin-dt').value;
+            const date = dt.split('-').reverse().join('/');
+            if(id) { const i = state.transactions.findIndex(t => t.id == id); state.transactions[i] = { ...state.transactions[i], description: de, amount: am, date }; notify("Atualizado!"); }
+            else { state.transactions.push({ id: Date.now(), type, description: de, amount: am, date, status: 'pago' }); notify("Efetuado!"); }
+            saveData(); closeModal(); renderFinanceiro(); updateDashboard();
+        }
+
+        function saveSrv() {
+            const id = document.getElementById('fs-id').value; const n = document.getElementById('fs-n').value;
+            const p = parseFloat(document.getElementById('fs-p').value); const d = document.getElementById('fs-d').value;
+            if(id) { const i = state.services.findIndex(s => s.id == id); state.services[i] = { id: Number(id), name: n, price: p, duration: d, category: 'Geral' }; notify("Atualizado!"); }
+            else { state.services.push({ id: Date.now(), name: n, price: p, duration: d, category: 'Geral' }); notify("Criado!"); }
+            saveData(); closeModal(); renderServicosEPacotes();
+        }
+
+        function savePkg() {
+            const id = document.getElementById('fp-id').value;
+            const n = document.getElementById('fp-n').value;
+            const p = parseFloat(document.getElementById('fp-p').value);
+            const s = parseInt(document.getElementById('fp-s').value);
+            if(!n || isNaN(p) || isNaN(s)) return;
+            if(id) {
+                const i = state.packages.findIndex(pkg => pkg.id == id);
+                state.packages[i] = { id: Number(id), name: n, price: p, sessions: s, description: 'Pacote promocional' };
+                notify("Pacote atualizado!");
+            } else {
+                state.packages.push({ id: Date.now(), name: n, price: p, sessions: s, description: 'Pacote promocional' });
+                notify("Pacote criado!");
+            }
+            saveData(); closeModal(); renderServicosEPacotes();
+        }
+
+        function saveMsg() {
+            const id = document.getElementById('fm-id').value, t = document.getElementById('fm-t').value, tx = document.getElementById('fm-tx').value;
+            if(id) { const i = state.messages.findIndex(x => x.id == id); state.messages[i] = { id: Number(id), title: t, text: tx }; }
+            else { state.messages.push({ id: Date.now(), title: t, text: tx }); }
+            saveData(); closeModal(); renderMessages();
+        }
+
+        function saveBl() {
+            const re = document.getElementById('bl-re').value || 'BLOQUEADO', ti = document.getElementById('bl-ti').value;
+            state.appointments.push({ id: Date.now(), date: state.selectedDate, time: ti, service: re, clientName: 'SISTEMA', status: 'bloqueado' });
+            saveData(); closeModal(); renderCalendar();
+        }
+
+        function updateApptStatus(id, status) { const i = state.appointments.findIndex(a => a.id === id); state.appointments[i].status = status; saveData(); renderTimeline(); notify("Estado atualizado!"); }
+        function deleteAppt(id) { state.appointments = state.appointments.filter(a => a.id !== id); saveData(); renderCalendar(); }
+        function deleteTrans(id) { if(confirm("Excluir?")) { state.transactions = state.transactions.filter(t => t.id !== id); saveData(); updatePageData(window.currentPage); updateDashboard(); notify("Removido!"); } }
+        function deleteService(id) { if(confirm("Excluir?")) { state.services = state.services.filter(s => s.id !== id); saveData(); renderServicosEPacotes(); } }
+        function deletePackage(id) { if(confirm("Excluir?")) { state.packages = state.packages.filter(p => p.id !== id); saveData(); renderServicosEPacotes(); } }
+        function deleteMessage(id) { if(confirm("Excluir?")) { state.messages = state.messages.filter(m => m.id !== id); saveData(); renderMessages(); } }
+
+        // --- 7. AUXILIARES E WHATSAPP ---
+        function promptClientForMessage(msg) {
+            const body = document.getElementById('modal-body'); document.getElementById('modal-overlay').classList.remove('hidden');
+            body.innerHTML = `<h2 class="text-xl font-bold mb-6 text-center">Para quem enviar?</h2>
+                <div class="space-y-3 max-h-96 overflow-y-auto pr-2">
+                    ${state.clients.map(c => `<button onclick="sendWhatsApp('${c.phone}', '${msg.replace('{NOME}', c.name).replace(/'/g, "\\'")}'); closeModal();" class="w-full flex justify-between items-center p-4 bg-gray-50 rounded-2xl hover:bg-rosa-suave transition text-sm font-bold"><span>${c.name}</span><i class="fab fa-whatsapp text-whatsapp text-lg"></i></button>`).join('')}
+                </div>`;
+        }
+
+        function sendWhatsApp(p, m) { const clean = p.replace(/\D/g, ""); window.open(`https://wa.me/55${clean}?text=${encodeURIComponent(m)}`, '_blank'); }
+
+        function viewClientDetails(id) {
+            const c = state.clients.find(x => x.id === id);
+            const body = document.getElementById('modal-body'); document.getElementById('modal-overlay').classList.remove('hidden');
+            body.innerHTML = `<div class="flex items-center gap-4 mb-6 border-b pb-4"><div class="w-12 h-12 bg-rosa-suave rounded-full flex items-center justify-center text-button font-bold">${c.name[0]}</div><div><h2 class="text-xl font-bold">${c.name}</h2><p class="text-xs text-gray-400">${c.phone}</p></div></div><div><label class="text-[10px] font-black uppercase text-gray-300">Prontuário / Anamnese</label><textarea id="anam-edit" class="w-full h-32 p-4 bg-gray-50 border-none rounded-2xl text-sm font-medium focus:ring-1 focus:ring-rosa-botao outline-none">${c.anamnese || ''}</textarea><button onclick="updateAnamnese(${c.id})" class="w-full mt-2 py-3 bg-button text-white font-bold rounded-2xl text-xs uppercase">Guardar</button></div>`;
+        }
+
+        function updateAnamnese(id) { const i = state.clients.findIndex(c => c.id === id); state.clients[i].anamnese = document.getElementById('anam-edit').value; saveData(); notify("Atualizado!"); }
+
+        async function generatePDFReport() {
+            const { jsPDF } = window.jspdf; const doc = new jsPDF(); doc.text("Studio Luana Storck - Relatorio", 10, 20);
+            doc.autoTable({ startY: 30, head: [['Data', 'Descricao', 'Valor', 'Status']], body: state.transactions.map(t => [t.date, t.description, `R$ ${t.amount.toFixed(2)}`, (t.status||'pago').toUpperCase()]), headStyles: { fillColor: [217, 143, 163] } });
+            doc.save(`Studio_Luana_Storck_Relatorio.pdf`);
+        }
+    </script>
+</body>
+</html>
